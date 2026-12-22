@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python hücumu</title>
+<meta name="claude:search" content="Python öyrədən atəş oyunu: 14 fəsil, hər fəsil üçün qısa dərs, suallar və bonus atışma raundu, kod yığmaqla keçilən keşikçilər, sonda ana gəmiyə qarşı 10 suallıq final quiz. Oyunçu gəmi ilə düzgün cavabı daşıyan yadplanetlini vurur. Mavi səma, təpələr və rəngli yadplanetlilər. Azərbaycan dilində Python quiz game, arcade shooter.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd043,#10243d);--ink:light-dark(#12243c,#f3f6fa);--card:light-dark(#fff,#1b3554);--soft:light-dark(#eaf2f9,#13294480);--line:light-dark(#12243c,#4f7198);--ok:light-dark(#0b7a4b,#6fe0a8);--no:light-dark(#c22a1c,#ff9c8d);--go:#e8452c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:12px 16px 40px}
+h1,h2,p,ul{margin:0}h1{font-size:24px;font-weight:900;line-height:1.05}h2{font-size:25px;font-weight:900;line-height:1.1}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}code{overflow-wrap:anywhere;font-weight:700}
+pre{margin:0;background:#12243c;color:#f3f6fa;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:14px;line-height:1.45}
+button{font:700 16px/1.3 Nunito,system-ui,sans-serif;color:inherit;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;padding:8px 14px}
+button:focus-visible,canvas:focus-visible{outline:4px solid #2f7fd0;outline-offset:2px}
+.go{background:var(--go);border-color:#12243c;color:#fff;font-weight:900;font-size:18px;padding:10px 22px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-bottom:10px}header h1{margin-right:auto}
+.st{font-weight:700}.st b{font-weight:900;font-size:21px;font-variant-numeric:tabular-nums}
+#mute,#mus{padding:4px 12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:3px 3px 10px}
+nav button{flex:none;width:42px;padding:0;font-weight:900}nav button.d{background:#12243c;color:#ffd043;border-color:#12243c}nav button.on{background:var(--go);color:#fff}nav #n15{width:auto;padding:0 14px}
+</style>
+<header><h1>Python hücumu</h1><span class="st">Vaxt <b id="clock">25:00</b></span><span class="st">Xal <b id="score">0</b></span><span class="st">Seriya <b id="combo">0</b></span><button id="mute">Səs: açıq</button><button id="mus">Musiqi: bağlı</button></header>
+<nav id="map" aria-label="Fəsillər"></nav>
+<style>
+#play{display:grid;gap:14px}
+.scr{border:4px solid #12243c;border-radius:20px;overflow:hidden;background:#3d8fd1;position:relative}
+canvas{display:block;width:100%;height:clamp(210px,34vh,300px);touch-action:manipulation}
+#panel{background:var(--card);border:4px solid #12243c;border-radius:20px;padding:18px}
+#panel>*+*{margin-top:12px}
+#panel ul{padding-left:20px;display:grid;gap:7px}
+.trap{background:light-dark(#ffe9b0,#5b4310);padding:10px 14px;border-radius:10px}
+.sub{font-weight:700;opacity:.8;font-size:15px}
+.q{font-size:19px;font-weight:700;line-height:1.35}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#opts button{display:flex;gap:10px;align-items:center;text-align:left}
+#opts i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#12243c;border:2px solid #12243c}
+#opts .ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}#opts .no{border-color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}#opts button:disabled{cursor:default}
+.fb b{font-weight:900}.fb.y b{color:var(--ok)}.fb.n b{color:var(--no)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.big{font-size:52px;font-weight:900;line-height:1}
+@media(max-width:560px){#opts{grid-template-columns:minmax(0,1fr)}canvas{height:190px}#panel{padding:14px}}
+@media(min-width:960px){#play{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}canvas{height:500px}}
+nav button small{display:block;font-size:13px;line-height:1;letter-spacing:-1px;min-height:13px}
+#lines{display:grid;gap:8px}#lines button{text-align:left;font:700 14px/1.4 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#lines button:disabled{opacity:.25}#lines .bad{border-color:var(--no);box-shadow:inset 0 0 0 2px var(--no)}.hot{color:var(--go)}
+</style>
+<div id="play"><div class="scr"><canvas id="cv" tabindex="0" aria-label="Oyun sahəsi: gəmi və A, B, C, D yadplanetliləri"></canvas></div>
+<section id="panel" aria-live="polite"></section></div>
+</main>
+<script src="data.js"></script><script src="bonus.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const COL=['#ff8a5c','#7fe0b0','#ffd043','#d9b8ff'],KEY='pyhucum1',LIM=60;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={done:{},miss:{},bad:[],score:0,combo:0,best:0,end:0,mute:false,cur:1,star:{},bomb:1,gd:{},music:false};
+let ph='lesson',queue=[],q=null,order=[],boss=null,slips=0,bn=null,pops=[],gu=null,zap=null,shake=0,flash=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* səs */
+let ac;const beep=(f,d,t='square')=>{if(S.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*(t=='square'?.4:1.6),ac.currentTime+d);g.gain.value=.05;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+function hud(){$('score').textContent=S.score;$('combo').textContent=S.combo+(mult()>1?' ×'+mult():'');$('mute').textContent='Səs: '+(S.mute?'bağlı':'açıq');$('mus').textContent='Musiqi: '+(S.music?'açıq':'bağlı');
+ $('map').innerHTML=L.map((l,i)=>`<button id="n${i+1}" data-n="${i+1}" class="${S.done[i+1]?'d':''} ${!boss&&S.cur==i+1?'on':''}" title="${esc(l.t)}" aria-label="Fəsil ${i+1}: ${esc(l.t)}">${i+1}<small>${'★'.repeat(S.star[i+1]||0)}</small></button>`).join('')+`<button id="n15" data-n="15" class="${S.best==10?'d':''} ${S.cur==15?'on':''}">Final quiz</button>`;}
+const mult=()=>1+Math.min(4,S.combo/3|0),lvl=()=>Object.keys(S.done).length/4|0;
+const world=()=>S.cur==15?4:S.cur<5?0:S.cur<9?1:S.cur<12?2:3;
+const WN=['Mavi səma','Yaşıl vadi','Səhra','Gecə kosmosu'];
+const WP=[['#2c7cc4','#a9e0ee','#fff3b8','#7cc3d4','#3f93ad','#1d5a7a'],['#1b8a86','#d3f0bf','#fff3b8','#8fcf9a','#4a9d66','#1f5c3d'],['#e0812b','#ffe6a8','#fff3b8','#e0ad66','#bd783c','#74411f'],['#101b3c','#566bb0','#f1f0df','#44548f','#2c3a70','#182149'],['#c9443a','#ffc06a','#ffe3a0','#e08a55','#a94b3e','#5e2a33']];
+/* musiqi */
+let ms=0;setInterval(()=>{if(!S.music||!ac||document.hidden)return;const m=[[0,7,12,7,3,7,12,15],[0,4,7,12,9,7,4,7],[0,1,5,8,7,5,1,5],[0,3,7,10,12,10,7,3],[0,0,12,0,1,1,13,1]][world()],n=m[ms++%8]+(ms%32>15?5:0);try{for(const[f,v]of ms%4==1?[[220*2**(n/12),.03],[110*2**((ms%32>15?5:0)/12),.05]]:[[220*2**(n/12),.03]]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0005,ac.currentTime+.26);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.28)}}catch(e){}},190);
+function pace(n){if(!S.end)return'';const left=(S.end-Date.now())/1000,d=Math.round(((1500-left)-(n-1)*75)/60);if(left<=0)return'';
+ if(left<330&&n<13)return`<p class="trap"><b>${Math.ceil(left/60)} dəqiqə qalıb.</b> Qalan dərslərin qaydalarını oxu, sonra finala keç.</p><button id="tofin">Finala keç</button>`;
+ return`<p class="sub">${d>=2?`Plandan ${d} dəqiqə geridəsən, bonusları keç.`:d<=-2?`Plandan ${-d} dəqiqə irəlidəsən, rahat oxu.`:'Tempin plana uyğundur.'}</p>`}
+function tick(){const s=S.end?Math.max(0,Math.round((S.end-Date.now())/1000)):1500;$('clock').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+setInterval(tick,500);
+function lesson(n){boss=null;bn=null;gu=null;slips=0;S.cur=n;ph='lesson';q=null;reset();save();hud();const l=L[n-1];
+ $('panel').innerHTML=`<p class="sub">Fəsil ${n}, kitabda səh. ${l.p}. Dünya: ${WN[world()]}</p><h2>${esc(l.t)}</h2><ul>${l.r.map(x=>`<li>${md(x)}</li>`).join('')}</ul><pre>${esc(l.c)}</pre><p class="trap"><b>Tələ:</b> ${md(l.x)}</p><div class="row"><button class="go" id="next">Hücuma başla</button><span class="sub">3 sual, sonra bonus raund</span></div>${pace(n)}`;}
+function wave(){if(!S.end)S.end=Date.now()+15e5;queue=shuf(Q.filter(x=>x.n==S.cur&&!x.b));slips=0;ask()}
+function bossIntro(){boss=null;bn=null;gu=null;S.cur=15;ph='boss';q=null;reset();save();hud();const d=Object.keys(S.done).length;
+ $('panel').innerHTML=`<h2>Final quiz: ana gəmi</h2><p>Ana gəminin 10 canı var, hər düzgün cavab birini alır. Yeni suallar, hərəsi ayrı fəsildən. Səhv etdiyin fəsillər birinci seçilir. Burada səhv sual geri qayıtmır, ona görə tələsmə.</p><p><b>${d} / 14</b> fəsil bitib.${S.best?` Ən yaxşı nəticən: <b>${S.best} / 10</b>.`:''}</p><button class="go" id="next">Quizə başla</button>`}
+function startBoss(){if(!S.end)S.end=Date.now()+15e5;
+ const chs=shuf(L.map((_,i)=>i+1)).sort((a,b)=>(S.miss[b]||0)-(S.miss[a]||0)).slice(0,10);
+ queue=shuf(chs).map(n=>{const p=Q.filter(x=>x.n==n&&x.b),w=p.filter(x=>S.bad.includes(Q.indexOf(x)));return shuf(w.length?w:p)[0]});
+ boss={i:0,ok:0,wrong:[]};ask()}
+function ask(){q=queue.shift();order=shuf([0,1,2,3]);ph='ask';reset();hud();
+ const head=boss?`Final quiz, sual ${boss.i+1} / 10`:`Fəsil ${S.cur}: ${esc(L[S.cur-1].t)}, qalıb ${queue.length+1}`;
+ $('panel').innerHTML=`<p class="sub">${head}</p><p class="q">${md(q.q)}</p>${q.c?`<pre>${esc(q.c)}</pre>`:''}<div id="opts">${order.map((o,i)=>`<button id="o${i}" data-o="${i}"><i style="background:${COL[i]}">${'ABCD'[i]}</i><span>${q.r?`<code>${esc(q.a[o])}</code>`:md(q.a[o])}</span></button>`).join('')}</div><div id="fb"><p class="sub">Cavaba toxun, ya A–D basıb vur. Oxlar gəmini aparır, boşluq atəş açır.</p>${boss?'':`<button id="bomb" ${S.bomb?'':'disabled'} style="margin-top:10px">Bomba: iki səhvi partlat (${S.bomb})</button>`}</div>`;}
+function answer(i){if(ph!='ask')return;ph='shown';const ok=i>=0&&order[i]==0,ri=order.indexOf(0),k=Q.indexOf(q);
+ if(ok){S.combo++;const w=100*mult();S.score+=w;pops.push({x:al[i].x,y:al[i].y-20,t:'+'+w,l:1.2});shake=.25;beep(520,.18,'triangle');if(S.combo%5==0){S.bomb++;pops.push({x:W/2,y:H*.5,t:'Yeni bomba!',l:1.8})}else if(S.combo%3==0&&mult()<=5&&S.combo<=12)pops.push({x:W/2,y:H*.5,t:'Silah gücləndi ×'+mult(),l:1.8});S.bad=S.bad.filter(x=>x!=k)}
+ else{S.combo=0;slips++;shake=.5;flash=.4;const z=al[i<0?1:i];zap={x:z.x,y:z.y,l:.45};S.miss[q.n]=(S.miss[q.n]||0)+1;beep(200,.3);if(!S.bad.includes(k))S.bad.push(k);if(!boss)queue.push(q)}
+ if(boss){boss.i++;ok?boss.ok++:boss.wrong.push(q)}
+ al.forEach((a,j)=>{if(ok?j==i:j==ri)a.hit=ok?1:0;if(ok&&j==i){boom(a.x,a.y,COL[j]);boom(a.x,a.y,'#fff');if(boss)boom(W/2,H*.15,'#ffd043')};a.glow=j==ri});
+ for(let j=0;j<4;j++){const b=$('o'+j);b.disabled=true;if(j==ri)b.classList.add('ok');else if(j==i)b.classList.add('no')}
+ $('fb').innerHTML=`<p class="fb ${ok?'y':'n'}"><b>${ok?'Düzdür!':i<0?'Vaxt bitdi.':'Səhvdir.'}</b> ${md(q.e)}</p><p style="margin-top:12px"><button class="go" id="next">Davam et</button></p>`;
+ $('next').focus({preventScroll:true});$('next').scrollIntoView({block:'nearest'});$('score').textContent=S.score;$('combo').textContent=S.combo+(mult()>1?' ×'+mult():'');save()}
+function bomb(){if(ph!='ask'||boss||S.bomb<1||pend>=0)return;S.bomb--;shake=.4;beep(140,.4);shuf([0,1,2,3].filter(j=>order[j]&&!al[j].hit)).slice(0,2).forEach(j=>{al[j].hit=1;boom(al[j].x,al[j].y,COL[j]);$('o'+j).disabled=true;$('o'+j).style.opacity=.35});$('bomb').disabled=true;$('bomb').textContent='Bomba partladı';save()}
+function bonus(){const b=B[S.cur-1];ph='bonus';q=null;reset();bn={left:15,sp:0,lane:-1,pool:[],tok:[],ok:0,bad:[],run:0,slow:0,n:0,fin:false};
+ $('panel').innerHTML=`<p class="sub">Bonus raund, <b id="bt">15</b> saniyə</p><h2>${md(b.t)}</h2><p>Lövhəyə toxun, gəmi ora uçub vurur. Klaviatura: oxlar və boşluq. Ardıcıl düz hədəflər getdikcə çox xal verir, səhv hədəf −50. Sarı lövhələr vaxt əlavə edir və ya yağışı yavaşladır.</p><button id="skip">Bonusu keç</button>`;
+ $('cv').scrollIntoView({block:'nearest'});$('cv').focus({preventScroll:true})}
+const onward=n=>n<14?`Fəsil ${n+1}: ${esc(L[n].t)}`:'Ana gəmiyə hücum';
+function guard(){const d=G[S.cur];ph='guard';q=null;reset();ship.to=.5;gu={k:0,err:0,o:shuf(d.l.map((_,i)=>i)),hit:0};if(gu.o.every((v,i)=>v==i))gu.o.reverse();
+ $('panel').innerHTML=`<h2>${d.n}</h2><p>${md(d.t)}</p><p class="sub">Sətirlərə düzgün ardıcıllıqla toxun. Hər düz sətir bir zərbədir.</p><pre id="built"> </pre><div id="lines">${gu.o.map(i=>`<button data-l="${i}">${esc(d.l[i])}</button>`).join('')}</div>`;$('cv').scrollIntoView({block:'nearest'})}
+function line(b){if(ph!='guard')return;const d=G[S.cur],i=+b.dataset.l;[...$('lines').children].forEach(x=>x.classList.remove('bad'));
+ if(i!=gu.k){gu.err++;S.combo=0;b.classList.add('bad');shake=.45;flash=.3;zap={x:W/2,y:H*.3,l:.45};beep(170,.3);pops.push({x:W/2,y:H*.62,t:'Növbə bu sətrin deyil',l:1.2});hud();return}
+ gu.k++;gu.hit=.3;const w=60*mult();S.score+=w;b.disabled=true;$('built').textContent=d.l.slice(0,gu.k).join('\n');bul.push({x:ship.x*W,y:H*.8,i:-1});boom(W/2,H*.35,COL[gu.k%4]);shake=.25;beep(380+gu.k*60,.16,'triangle');pops.push({x:W/2+60,y:H*.3,t:'+'+w,l:1});
+ if(gu.k==d.l.length){const e=gu.err;S.gd[S.cur]=1;S.bomb++;S.score+=300;ph='guarded';for(let k=0;k<6;k++)setTimeout(()=>{boom(W*(.3+Math.random()*.4),H*(.15+Math.random()*.4),COL[k%4]);shake=.3;beep(300+k*80,.2,'triangle')},k*150);save();
+  $('panel').innerHTML=`<h2>${d.n} məğlub oldu</h2><p>+300 xal və bir bomba qazandın. ${e?`${e} dəfə səhv sətir seçdin, kodu bir də oxu:`:'Heç bir səhv etmədin. Yığdığın kod:'}</p><pre>${esc(d.l.join('\n'))}</pre><button class="go" id="next">${onward(S.cur)}</button>`}
+ $('score').textContent=S.score;save()}
+function endBonus(){const r=bn,n=S.cur,before=lvl();bn=null;S.done[n]=1;S.star[n]=Math.max(S.star[n]||0,slips==0?3:slips==1?2:1);ph='sector';save();hud();reset();const up=lvl()>before;if(up){beep(400,.5,'triangle')}
+ const st=slips==0?3:slips==1?2:1;
+ $('panel').innerHTML=`<p class="big" aria-label="${st} ulduz">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p><h2>Fəsil ${n} təmizləndi</h2>${up?'<p><b class="hot">Gəmin təkmilləşdi!</b> Yeni rəng və daha geniş atəş.</p>':''}<p>Bonusda ${r.ok} düz hədəf vurdun.${r.bad.length?` Bunlar isə səhv idi: ${[...new Set(r.bad)].map(x=>`<code>${esc(x)}</code>`).join(', ')}.`:''}</p><p>Yadda saxla: ${md(L[n-1].x)}</p><button class="go" id="next">${G[n]&&!S.gd[n]?`Yol bağlıdır: ${G[n].n}`:onward(n)}</button>`}
+function tokHit(k){if(k.p){k.dead=1;boom(k.x,k.y,'#ffd043');beep(700,.3,'triangle');if(k.p==1){bn.left+=3;pops.push({x:k.x,y:k.y,t:'+3 saniyə',l:1.2})}else{bn.slow=4;pops.push({x:k.x,y:k.y,t:'Yavaşladı!',l:1.2})}return}
+ const good=B[S.cur-1].g.includes(k.t);k.dead=1;boom(k.x,k.y,good?'#7fe0b0':'#e8452c');const w=50+25*Math.min(6,bn.run);if(good){bn.ok++;bn.run++;S.score+=w;beep(620,.12,'triangle')}else{bn.run=0;bn.bad.push(k.t);S.score=Math.max(0,S.score-50);shake=.35;flash=.25;beep(170,.25)}
+ pops.push({x:k.x,y:k.y,t:good?'+'+w:'Səhv! −50',l:1});$('score').textContent=S.score}
+function next(){
+ if(ph=='lesson')return wave();if(ph=='boss')return startBoss();if(ph=='sector'&&G[S.cur]&&!S.gd[S.cur])return guard();if(ph=='sector'||ph=='guarded')return S.cur<14?lesson(S.cur+1):bossIntro();if(ph=='result')return boss.ok==10?bossIntro():startBoss();
+ if(ph!='shown')return;if(queue.length)return ask();
+ if(boss){ph='result';S.best=Math.max(S.best,boss.ok);save();hud();q=null;reset();if(boss.ok==10)for(let k=0;k<9;k++)setTimeout(()=>{boom(W*(.2+Math.random()*.6),H*(.1+Math.random()*.5),COL[k%4]);shake=.3;beep(300+k*70,.2,'triangle')},k*220);
+  $('panel').innerHTML=`<p class="big">${boss.ok} / 10</p><h2>${boss.ok==10?'Donanma məğlub oldu':'Az qalıb. Səhvlərinə bax və yenidən gir'}</h2>${boss.wrong.length?`<ul>${boss.wrong.map(w=>`<li><b>Fəsil ${w.n}.</b> ${md(w.q)} ${w.c?`<pre>${esc(w.c)}</pre>`:''} Düzgün cavab: ${w.r?`<code>${esc(w.a[0])}</code>`:md(w.a[0])}. ${md(w.e)}</li>`).join('')}</ul>`:'<p>10 fəsildən 10 düzgün cavab. Vaxtın qalıbsa, bir dəfə də gir, suallar dəyişir.</p>'}<button class="go" id="next">${boss.ok==10?'Bir də yoxla':'Quizi təkrarla'}</button>`;return}
+ bonus()}
+/* səhnə */
+const cv=$('cv'),g=cv.getContext('2d');let W=600,H=300,al=[],ship={x:.5,to:null},bul=[],par=[],t0=0,keys={},pend=-1,last=0,clk=0;
+const ro=new ResizeObserver(()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)});ro.observe(cv);
+function reset(){t0=clk;bul=[];pend=-1;ship.to=null;al=[0,1,2,3].map(()=>({x:0,y:0,hit:0,glow:false}))}
+function boom(x,y,c){if(!calm)for(let i=0;i<26;i++){const a=Math.random()*6.3,v=50+Math.random()*170;par.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.8,c})}}
+const px=i=>W*(.14+.24*i);
+function pick(i){if(ph!='ask'||pend>=0||al[i].hit)return;pend=i;ship.to=px(i)/W}
+function fire(){if(ph=='bonus'){if(bul.length<4){bul.push({x:ship.x*W,y:H*.86,i:-1});beep(900,.08)}return}if(ph!='ask'||bul.length)return;bul.push({x:ship.x*W,y:H*.86,i:-1});beep(900,.1)}
+const el=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+function hill(y,h,k,c,o){g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+8;x+=8)g.lineTo(x,H*y-Math.sin(x/W*k+o)*H*h);g.lineTo(W,H);g.fill()}
+function alien(a,i,s){const{x,y}=a;g.save();g.translate(x,y);if(a.glow&&ph=='shown'){g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,s*1.45,0,7);g.stroke()}
+ g.strokeStyle='#12243c';g.lineWidth=Math.max(2,s*.1);g.lineCap='round';for(const d of[-1,1]){g.beginPath();g.moveTo(d*s*.35,-s*.7);g.quadraticCurveTo(d*s*.4,-s*1.1,d*s*.7,-s*1.2);g.stroke();el(d*s*.7,-s*1.2,s*.14,s*.14,'#12243c');g.beginPath();g.moveTo(d*s*.5,s*.6);g.lineTo(d*s*.62,s*1.05);g.stroke()}
+ g.fillStyle=COL[i];g.beginPath();if(i==0)g.ellipse(0,0,s,s*.85,0,0,7);else if(i==1)g.roundRect(-s*.9,-s*.8,s*1.8,s*1.6,s*.45);else if(i==2){g.moveTo(-s,s*.75);g.quadraticCurveTo(-s*.9,-s,0,-s);g.quadraticCurveTo(s*.9,-s,s,s*.75);g.quadraticCurveTo(0,s,-s,s*.75)}else g.ellipse(0,0,s*.85,s*.95,0,0,7);g.fill();
+ g.stroke();g.save();g.clip();g.fillStyle='#12243c26';g.beginPath();g.ellipse(-s*.45,s*.95,s*1.5,s*.75,-.25,0,7);g.fill();g.restore();
+ for(const d of[-1,1]){el(d*s*.34,-s*.32,s*.24,s*.27,'#fff');el(d*s*.34+(ship.x*W-x)/W*s*.14,-s*.26,s*.11,s*.13,'#12243c')}
+ g.fillStyle='#12243c';g.font=`900 ${s*.85}px Nunito,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(a.tx??'ABCD'[i],0,s*.38);g.restore()}
+function draw(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;clk+=dt;g.save();if(shake>0){shake-=dt;if(!calm)g.translate((Math.random()-.5)*shake*28,(Math.random()-.5)*shake*28)}const e=clk-t0,sky=g.createLinearGradient(0,0,0,H);
+ const bs=S.cur==15;const wi=world(),P=WP[wi];sky.addColorStop(0,P[0]);sky.addColorStop(1,P[1]);g.fillStyle=sky;g.fillRect(-20,-20,W+40,H+40);
+ if(wi==3)for(let k=0;k<46;k++){const r=.8+(k%3)*.6+(calm?0:Math.sin(clk*2+k)*.4);el((k*97.3)%W,(k*k*13.7)%(H*.7),Math.max(.4,r),Math.max(.4,r),'#fff')}
+ el(W*.8,H*.3,H*.14,H*.14,P[2]);if(wi==3){el(W*.8-H*.04,H*.27,H*.03,H*.03,'#d6d4bd');el(W*.8+H*.05,H*.34,H*.022,H*.022,'#d6d4bd');el(W*.17,H*.52,H*.07,H*.07,'#e08a6a');g.strokeStyle='#ffd9a0';g.lineWidth=3;g.beginPath();g.ellipse(W*.17,H*.52,H*.12,H*.028,-.3,0,7);g.stroke()}
+ for(const[i,x,y,s]of[[0,.12,.18,1],[1,.5,.1,.7],[2,.9,.5,.9]]){const cx=((x*W+(calm?0:clk*(5+i*3)))%(W+140))-60;g.globalAlpha=wi==3?.12:.55;el(cx,y*H,40*s,11*s,'#fff');el(cx+14*s,y*H-9*s,20*s,13*s,'#fff');g.globalAlpha=1}
+ hill(.76,.06,7,P[3],1);
+ for(let k=0;k<7;k++){const x=W*(.05+k*.155),y=H*(.8+.03*Math.sin(k*2)),z=H*(.07+(k%3)*.02);if(wi==1){g.fillStyle='#2f7a4c';for(const u of[0,.45]){g.beginPath();g.moveTo(x,y-z*(1.7+u*1.3));g.lineTo(x+z*(.6-u*.4),y-z*u*1.4);g.lineTo(x-z*(.6-u*.4),y-z*u*1.4);g.fill()}}
+  else if(wi==2&&k%2==0){g.strokeStyle='#4f7a3a';g.lineCap='round';g.lineWidth=z*.3;g.beginPath();g.moveTo(x,y+z*.4);g.lineTo(x,y-z*1.3);g.moveTo(x,y-z*.2);g.lineTo(x+z*.55,y-z*.2);g.lineTo(x+z*.55,y-z*.8);g.moveTo(x,y-z*.4);g.lineTo(x-z*.5,y-z*.4);g.lineTo(x-z*.5,y-z*.95);g.stroke()}}
+ hill(.86,.05,9,P[4],3);hill(.96,.03,6,P[5],0);
+ const s=Math.min(W*.07,H*.13,44),ask=ph=='ask',pr=ask&&!calm?Math.min(1,e/LIM):0;
+ if(bs&&!(ph=='result'&&boss&&boss.ok==10)){const x=W/2+(calm?0:Math.sin(clk*.8)*W*.06),y=H*.14,r=Math.min(W*.24,150),hp=10-(boss?boss.ok:0);g.lineWidth=3;g.strokeStyle='#12243c';g.fillStyle='#a9e0ee';g.beginPath();g.ellipse(x,y-r*.1,r*.42,r*.3,0,Math.PI,0);g.fill();g.stroke();g.fillStyle='#5b6f8c';g.beginPath();g.ellipse(x,y,r,r*.2,0,0,7);g.fill();g.stroke();for(let k=0;k<10;k++)el(x-r*.78+k*r*.173,y+r*.02,r*.055,r*.055,k<hp?'#ffd043':'#2b3a50')}
+ if(bn&&ph=='bonus'){bn.left-=dt;bn.slow=Math.max(0,bn.slow-dt);bn.sp-=dt*(bn.slow?.6:1);const bt=$('bt');if(bt)bt.textContent=Math.max(0,Math.ceil(bn.left));if(bn.sp<=0&&bn.left>2.6){bn.sp=.8;if(!bn.pool.length)bn.pool=shuf([...B[S.cur-1].g,...B[S.cur-1].b]);let l;do l=Math.random()*3|0;while(l==bn.lane);bn.lane=l;const p=++bn.n%6==0?(bn.n%12?1:2):0;bn.tok.push({p,t:p==1?'+3 saniyə':p==2?'Yavaşlat':bn.pool.pop(),x:W*(l+.5)/3,y:-16})}
+  const f=Math.min(16,W/3/9.4);g.font=`700 ${f}px "JetBrains Mono",monospace`;g.textAlign='center';g.textBaseline='middle';for(const k of bn.tok){k.y+=dt*H*(bn.slow?.12:.25);const w=Math.max(60,g.measureText(k.t).width+18);g.fillStyle=k.p?'#ffd043':'#fff';g.strokeStyle='#12243c';g.lineWidth=3;g.beginPath();g.roundRect(k.x-w/2,k.y-16,w,32,16);g.fill();g.stroke();g.fillStyle='#12243c';g.fillText(k.t,k.x,k.y+1)}
+  for(const b of bul){const k=bn.tok.find(k=>!k.dead&&Math.abs(k.x-b.x)<W/6-6&&b.y<k.y+18&&b.y>k.y-40);if(k){b.y=-99;tokHit(k)}}
+  bn.tok=bn.tok.filter(k=>!k.dead&&k.y<H*.8);if(bn.left<=0&&!bn.fin){bn.fin=true;endBonus()}}
+ if(gu&&ph=='guard'){const n=G[S.cur].l.length,z=Math.min(H*.19,66),x=W/2+(calm?0:Math.sin(clk*1.1)*W*.03)+(gu.hit>0&&!calm?Math.sin(clk*70)*6:0),y=H*.4;gu.hit-=dt;alien({x,y,tx:n-gu.k},[0,1,2,3][world()],z);
+  g.fillStyle='#ffd043';g.strokeStyle='#12243c';g.lineWidth=3;g.beginPath();g.moveTo(x-z*.5,y-z*.78);g.lineTo(x-z*.55,y-z*1.35);g.lineTo(x-z*.22,y-z*1.05);g.lineTo(x,y-z*1.5);g.lineTo(x+z*.22,y-z*1.05);g.lineTo(x+z*.55,y-z*1.35);g.lineTo(x+z*.5,y-z*.78);g.closePath();g.fill();g.stroke();
+  const bw=Math.min(W*.3,170);g.fillStyle='#12243c';g.fillRect(x-bw/2,y+z*1.2,bw,12);g.fillStyle='#ff8a5c';g.fillRect(x-bw/2+2,y+z*1.2+2,(bw-4)*(n-gu.k)/n,8)}
+ if(ph!='bonus'&&ph!='guard'&&ph!='guarded')al.forEach((a,i)=>{if(ph!='shown'){a.x=px(i)+(calm?0:Math.sin(clk*(1.3+S.cur*.08)+i)*W*(.012+S.cur*.0015));a.y=H*(bs?.42:.25)+pr*H*(bs?.27:.44)+(calm?0:Math.sin(clk*2+i*1.7)*4)}if(!a.hit)alien(a,i,s)});
+ if(ask&&pr>=1&&pend<0&&!bul.length)answer(-1);
+ if(ship.to!=null){const d=ship.to-ship.x,m=dt*(ph=='bonus'?4:2.4);if(Math.abs(d)<=m){ship.x=ship.to;ship.to=null;if(ph=='bonus')fire();if(pend>=0&&ask){bul=[{x:ship.x*W,y:H*.86,i:pend}];beep(900,.1)}}else ship.x+=Math.sign(d)*m}
+ else ship.x=Math.max(.05,Math.min(.95,ship.x+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*dt*.8));
+ for(const b of bul){b.y-=dt*H*2.2;g.fillStyle='#fff';g.beginPath();{const m=Math.min(3,Math.max(mult(),lvl()+1));for(let k=0;k<m;k++)g.roundRect(b.x-3+(k-(m-1)/2)*13,b.y-12,6,22,3)}g.fill();
+  const h=b.i>=0?(b.y<=al[b.i].y+s*.6?b.i:-1):al.findIndex(a=>!a.hit&&Math.abs(a.x-b.x)<s*1.1&&b.y<=a.y+s*.6);if(h>=0&&ask){b.y=-99;answer(h)}}
+ bul=bul.filter(b=>b.y>-20);
+ {const x=ship.x*W,y=H*.88,k=s*1.05;if(!calm){g.fillStyle='#ff9a3c';g.beginPath();g.moveTo(x-k*.25,y+k*.5);g.lineTo(x,y+k*(.95+Math.sin(clk*30)*.12));g.lineTo(x+k*.25,y+k*.5);g.fill()}
+ g.lineWidth=Math.max(2,s*.09);g.strokeStyle='#12243c';g.lineJoin='round';g.fillStyle=['#e8452c','#ffd043','#7fe0b0','#d9b8ff'][Math.min(3,lvl())];g.beginPath();g.moveTo(x-k*.3,y);g.lineTo(x-k,y+k*.6);g.lineTo(x+k,y+k*.6);g.lineTo(x+k*.3,y);g.closePath();g.fill();g.stroke();
+ g.fillStyle='#fff';g.beginPath();g.moveTo(x,y-k);g.quadraticCurveTo(x+k*.55,y-k*.1,x+k*.32,y+k*.6);g.lineTo(x-k*.32,y+k*.6);g.quadraticCurveTo(x-k*.55,y-k*.1,x,y-k);g.fill();g.stroke();el(x,y-k*.12,k*.18,k*.22,'#2c7cc4')}
+ if(zap&&(zap.l-=dt)>0){g.strokeStyle='#ffe3a0';g.lineWidth=7;g.beginPath();g.moveTo(zap.x,zap.y+s);g.lineTo(ship.x*W,H*.84);g.stroke();g.strokeStyle='#e8452c';g.lineWidth=3;g.stroke()}
+ par=par.filter(p=>(p.l-=dt)>0);for(const p of par){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=220*dt;g.globalAlpha=Math.min(1,p.l*2);el(p.x,p.y,4,4,p.c);g.globalAlpha=1}
+ pops=pops.filter(p=>(p.l-=dt)>0);for(const p of pops){p.y-=dt*34;g.globalAlpha=Math.min(1,p.l*2);g.font='900 24px Nunito,sans-serif';g.textAlign='center';g.lineWidth=6;g.lineJoin='round';g.strokeStyle='#12243c';const x=Math.max(70,Math.min(W-70,p.x)),y=Math.max(24,p.y);g.strokeText(p.t,x,y);g.fillStyle='#fff';g.fillText(p.t,x,y);g.globalAlpha=1}
+ g.restore();if(flash>0){flash-=dt;g.fillStyle=`rgba(232,69,44,${Math.max(0,flash)})`;g.fillRect(0,0,W,H)}requestAnimationFrame(draw)}
+/* idarəetmə */
+cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(ph=='bonus'){ship.to=((Math.min(2,x/W*3|0))+.5)/3;return}pick([0,1,2,3].reduce((b,i)=>Math.abs(px(i)-x)<Math.abs(px(b)-x)?i:b,0))};
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='next')next();else if(b.id=='bomb')bomb();else if(b.id=='skip')endBonus();else if(b.id=='tofin')bossIntro();else if(b.dataset.l)line(b);else if(b.dataset.o)pick(+b.dataset.o)};
+$('map').onclick=e=>{const n=+e.target.dataset.n;if(n)n==15?bossIntro():lesson(n)};
+$('mute').onclick=()=>{S.mute=!S.mute;save();hud()};
+$('mus').onclick=()=>{S.music=!S.music;try{ac=ac||new AudioContext();ac.resume()}catch(e){}save();hud()};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const i={a:0,b:1,c:2,d:3,1:0,2:1,3:2,4:3}[e.key.toLowerCase()];
+ if(ph=='ask'||ph=='bonus'){if(i>=0&&ph=='ask')pick(i);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();fire()}else if(/^Arrow(Left|Right)$/.test(e.key)){keys[e.key]=1;e.preventDefault()}}
+ else if(e.key=='Enter'&&e.target.tagName!='BUTTON'){e.preventDefault();next()}});
+addEventListener('keyup',e=>{keys[e.key]=0});addEventListener('blur',()=>keys={});
+function start(d){let o=d&&d.done?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.done)S={...S,...o};
+ if(S.end&&Date.now()>S.end+18e5)S.end=0;tick();S.cur==15?bossIntro():lesson(S.cur);requestAnimationFrame(draw)}
+reset();window.claude?.hot?.snapshot?.(()=>S);window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
